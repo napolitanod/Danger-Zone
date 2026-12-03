@@ -952,7 +952,7 @@ export class boundary{
         };
         const maxStartElevation = bleed || oversized.d
             ? (oversized.d ? bottom : maxElevation)
-            : top - units.d + (topInclusive ? 1 : 0);
+            : top - units.d;
         const minStartElevation = oversized.d
             ? maxElevation - units.d + 1
             : bottom;
