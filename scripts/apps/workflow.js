@@ -3277,7 +3277,7 @@ class lastingEffect extends executableWithFile{
     #getData(){
         const tile = {
             alpha: this.alpha,
-            elevation: this.boundary.topToElevation, 
+            elevation: this.boundary.bottomToElevation, //set to bottom of elevation, like ambient lights
             flags: this.data.flag,
             hidden: this.hidden,
             locked: this.locked,
@@ -4885,6 +4885,8 @@ class tokenMove extends executable {
      */
     #tokenUpdates
 
+    #postUpdate
+
     get e(){
         return this.part.e
     }
@@ -4907,6 +4909,18 @@ class tokenMove extends executable {
 
     get walls(){
         return this.part.walls
+    }
+
+    get updateOptions(){
+        const opts = this.flag ? {dangerZoneMove: true} : {};
+        if(this.teleport){
+            opts.teleport = true;
+            opts.forced = true;
+        }
+        if(!this.walls){
+            opts.constrainOptions = {ignoreWalls:true}
+        }
+        return opts
     }
 
     get v(){
@@ -5019,7 +5033,7 @@ class tokenMove extends executable {
             else if (this.movesTargets) {
 
                 //calculate the grid coordinates based on the grid shift
-                const shift = this.walls ? helper.furthestShiftPosition(token, [w, h]) : point.shiftPoint(token, {w: w, h: h})
+                const shift =  point.shiftPoint(token, {w: w, h: h})
                 const adjE = this.e.type === 'S' ? amtE : token.elevation + amtE;
 
                 x = shift.x; 
@@ -5069,7 +5083,7 @@ class tokenMove extends executable {
             opts.teleport = true;
             opts.forced = true;
         }
-        await this.data.scene.updateEmbeddedDocuments("Token", this.tokenUpdates, opts);
+        this.#postUpdate = await this.data.scene.updateEmbeddedDocuments("Token", this.tokenUpdates, this.updateOptions);
     }
 
 

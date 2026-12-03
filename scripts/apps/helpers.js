@@ -375,35 +375,6 @@ export class helper {
       return arr
   }
 
-  /**finds how far a token can move in a given x/y grid direction before colliding
-   * 
-   * @param {token} token 
-   * @param {array} param1 
-   * @returns position
-   */
-  static furthestShiftPosition(token, [xGrids, yGrids] = [0,0]){
-    let collisionTestX = false, collisionTestY = false, xTest = 0, yTest = 0, test, options =  {type: 'move', mode: "any"};
-    const xSign = Math.sign(xGrids); const ySign = Math.sign(yGrids);
-    const placeable = canvas.tokens.placeables.find(t => t.id === token.id)
-    const max = Math.abs(xGrids) + Math.abs(yGrids)
-    let i = 0, position = {x: placeable.x,y: placeable.y};
-    do{
-        if(!collisionTestX && xTest < Math.abs(xGrids) && (xTest <= yTest || yTest === Math.abs(yGrids))){
-          xTest++
-          test = point.shiftPoint(position, {w: (1 * xSign), h:0}) 
-          collisionTestX = placeable.checkCollision(canvas.grid.getCenterPoint(test), options);
-          if(!collisionTestX) position = test
-        } else if(!collisionTestY && yTest < Math.abs(yGrids))  {
-          yTest++
-          test = point.shiftPoint(position, {w: 0, h: (1 * ySign)}) 
-          collisionTestY = placeable.checkCollision(canvas.grid.getCenterPoint(test), options);
-          if(!collisionTestY) position = test
-        }
-        dangerZone.log(false,'Wall Collision Test ', {"shiftPos": test, token: token, placeable: placeable,  grids:[xGrids,yGrids]});
-        i++
-    } while (!collisionTestX && !collisionTestY && i < max);
-    return position
-  }
 
 
   /**Returns the user that owns the actor
